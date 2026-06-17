@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thi Trắc Nghiệm – CSSK Chuyên Khoa Hệ Ngoại</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --teal-dark: #0d4f5c;
+    --teal: #1a7a8a;
+    --teal-light: #2fa8bc;
+    --teal-pale: #e0f4f7;
+    --gold: #c8973a;
+    --gold-light: #f5e6c8;
+    --white: #ffffff;
+    --grey-50: #f8fbfc;
+    --grey-100: #e8eef0;
+    --grey-300: #b0c4ca;
+    --grey-600: #4a6670;
+    --grey-800: #1e3540;
+    --correct: #1a7a4a;
+    --correct-bg: #e0f5ea;
+    --wrong: #c0392b;
+    --wrong-bg: #fde8e6;
+    --neutral-bg: #f0f8fa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--grey-50);
+    color: var(--grey-800);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 60%, var(--teal-light) 100%);
+    color: white;
+    padding: 28px 32px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(13,79,92,0.35);
+  }
+
+  .header-inner { max-width: 900px; margin: 0 auto; }
+
+  .header-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 3px 12px;
+    margin-bottom: 10px;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 28px);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    opacity: 0.75;
+  }
+
+  /* ── EXAM SELECTOR ── */
+  #exam-selector {
+    max-width: 900px;
+    margin: 36px auto;
+    padding: 0 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  .exam-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .exam-btn {
+    background: white;
+    border: 2px solid var(--grey-100);
+    border-radius: 12px;
+    padding: 16px 12px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+
+  .exam-btn:hover {
+    border-color: var(--teal-light);
+    background: var(--teal-pale);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(26,122,138,0.15);
+  }
+
+  .exam-btn.active {
+    border-color: var(--teal);
+    background: var(--teal-pale);
+    box-shadow: 0 0 0 3px rgba(26,122,138,0.2);
+  }
+
+  .exam-btn .num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    display: block;
+  }
+
+  .exam-btn .lbl {
+    font-size: 11px;
+    color: var(--grey-600);
+    margin-top: 2px;
+  }
+
+  /* ── QUIZ AREA ── */
+  #quiz-area {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--grey-100);
+  }
+
+  .quiz-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--teal-dark);
+  }
+
+  .quiz-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-bar-outer {
+    width: 140px;
+    height: 6px;
+    background: var(--grey-100);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--grey-600);
+    white-space: nowrap;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: white;
+    border: 1px solid var(--grey-100);
+    border-radius: 16px;
+    padding: 28px 28px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
+  }
+
+  .q-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+  .q-header {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .q-num {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    background: var(--teal-dark);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--grey-800);
+    padding-top: 6px;
+  }
+
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--grey-100);
+    border-radius: 10px;
+    background: var(--neutral-bg);
+    cursor: pointer;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 14px;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.5;
+    color: var(--grey-800);
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--teal-light);
+    background: var(--teal-pale);
+  }
+
+  .opt-label {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--grey-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+
+  .opt-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+    color: var(--correct);
+  }
+
+  .opt-btn.correct .opt-label {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: white;
+  }
+
+  .opt-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+    color: var(--wrong);
+  }
+
+  .opt-btn.wrong .opt-label {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: white;
+  }
+
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── EXPLANATION ── */
+  .explanation {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: var(--gold-light);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #5a3e0a;
+  }
+
+  .explanation.show { display: block; }
+
+  .explanation strong {
+    color: var(--teal-dark);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── RESULT PANEL ── */
+  #result-panel {
+    display: none;
+    background: white;
+    border: 1px solid var(--grey-100);
+    border-radius: 16px;
+    padding: 36px 32px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+
+  .result-icon { font-size: 56px; margin-bottom: 12px; }
+
+  .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .result-label {
+    font-size: 14px;
+    color: var(--grey-600);
+    margin-bottom: 24px;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 28px;
+  }
+
+  .stat { text-align: center; }
+  .stat .val { font-size: 24px; font-weight: 700; }
+  .stat .lbl { font-size: 11px; color: var(--grey-600); text-transform: uppercase; letter-spacing: 1px; }
+  .stat.c .val { color: var(--correct); }
+  .stat.w .val { color: var(--wrong); }
+
+  .btn-retry {
+    background: var(--teal-dark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 32px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin: 0 6px;
+  }
+
+  .btn-retry:hover { background: var(--teal); }
+  .btn-retry.ghost { background: transparent; color: var(--teal-dark); border: 2px solid var(--teal-dark); }
+  .btn-retry.ghost:hover { background: var(--teal-pale); }
+
+  /* ── SUBMIT BAR ── */
+  .submit-bar {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 48px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 16px rgba(13,79,92,0.35);
+    transition: all 0.18s;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13,79,92,0.4);
+  }
+
+  .btn-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ── TIMER ── */
+  .timer-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    background: var(--teal-pale);
+    border-radius: 20px;
+    padding: 4px 14px;
+  }
+
+  .timer-chip.warn { background: #fde8e6; color: var(--wrong); }
+
+  @media (max-width: 600px) {
+    .app-header { padding: 20px 16px; }
+    .q-card { padding: 20px 16px; }
+    .exam-grid { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .quiz-topbar { flex-wrap: wrap; gap: 8px; }
+    .result-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <span class="header-badge">Cao Đẳng Y Tế Đắk Lắk</span>
+    <h1 class="header-title">Thi Trắc Nghiệm CSSK Chuyên Khoa Hệ Ngoại</h1>
+    <p class="header-sub">Mắt · Răng Hàm Mặt · Tai Mũi Họng &nbsp;|&nbsp; 10 đề × 10 câu · Có giải thích đáp án</p>
+  </div>
+</header>
+
+<div id="exam-selector" style="max-width:900px;margin:36px auto;padding:0 20px;">
+  <p class="section-label">Chọn đề thi</p>
+  <div class="exam-grid" id="examGrid"></div>
+</div>
+
+<div id="quiz-area" style="display:none;"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  QUESTION BANK – 10 ĐỀ × 10 CÂU
+//  Đáp án và giải thích dựa trên Giáo trình CSSK CK Ngoại
+// ══════════════════════════════════════════════════════
+const EXAMS = [
+
+// ────────── ĐỀ 1: Giải phẫu sinh lý mắt & Đo thị lực ──────────
+{
+  title: "Đề 1 – Giải phẫu mắt & Thị lực",
+  questions: [
+    {
+      q: "Các bộ phận bảo vệ nhãn cầu gồm:",
+      opts: ["Củng mạc, giác mạc, thể thủy tinh", "Hốc mắt, mi mắt, tuyến lệ, lệ đạo", "Võng mạc, thể mi, mống mắt", "Dịch kính, thủy dịch, thể thủy tinh"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 1 (GPSL mắt): Cơ quan thị giác gồm 3 bộ phận chính: (1) Các bộ phận bảo vệ nhãn cầu (Hốc mắt, mi mắt, tuyến lệ, lệ đạo), (2) Nhãn cầu, (3) Đường thị giác và trung tâm thị giác."
+    },
+    {
+      q: "Giác mạc chiếm bao nhiêu phần phía trước nhãn cầu?",
+      opts: ["1/3 phía trước", "1/4 phía trước", "1/5 phía trước", "1/6 phía trước"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 1: 'Giác mạc chiếm 1/5 phía trước nhãn cầu, trong suốt vô mạch, do dây thần kinh V chi phối.'"
+    },
+    {
+      q: "Giác mạc gồm bao nhiêu lớp?",
+      opts: ["3 lớp", "4 lớp", "5 lớp", "6 lớp"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 1: Giác mạc gồm 5 lớp: Biểu mô giác mạc, Bowman, Nhu mô, Descemet và Nội mô."
+    },
+    {
+      q: "Tuyến lệ gồm mấy tuyến?",
+      opts: ["1 tuyến", "2 tuyến", "3 tuyến", "4 tuyến"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 1: Tuyến lệ có 2 tuyến: Tuyến lệ chính (góc trên 1/3 thành ngoài hốc mắt, chỉ hoạt động khi xúc động mạnh) và Tuyến lệ phụ (nằm rải rác ở kết mạc mi, thường xuyên tiết nước mắt dinh dưỡng phần trước mắt)."
+    },
+    {
+      q: "Cơ vòng đồng tử (co đồng tử) được chi phối bởi dây thần kinh nào?",
+      opts: ["Dây số III (phó giao cảm)", "Dây số IV", "Dây số V", "Dây giao cảm"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 1: Cơ vòng đồng tử (co đồng tử) được chi phối bởi dây thần kinh số III (phó giao cảm). Cơ hình nan hoa (giãn đồng tử) do dây giao cảm chi phối."
+    },
+    {
+      q: "Cơ hình nan hoa (giãn đồng tử) được chi phối bởi:",
+      opts: ["Dây số III", "Dây số IV", "Dây số V", "Dây giao cảm"],
+      ans: 3,
+      exp: "Theo Giáo trình Bài 1: Cơ hình nan hoa (giãn đồng tử) do dây giao cảm chi phối. Đây là điều quan trọng trong lâm sàng khi dùng thuốc giãn đồng tử."
+    },
+    {
+      q: "Nguyên tắc đo thị lực: người bệnh ngồi cách xa bảng thị lực:",
+      opts: ["3 mét", "5 mét", "3 – 5 mét", "5 – 6 mét"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 1: Nguyên tắc đo thị lực là người bệnh ngồi cách xa bảng thị lực 5 mét (không phải 3-5m). Câu 64 đề cương ghi 'ngồi cách xa bảng thị lực 3-5m' là SAI."
+    },
+    {
+      q: "Trước khi đo thị lực, cần cho bệnh nhân nghỉ bao nhiêu phút?",
+      opts: ["10 – 20 phút", "20 – 25 phút", "20 – 30 phút", "30 phút"],
+      ans: 2,
+      exp: "Theo đề cương ôn tập Câu 5: Cho bệnh nhân nghỉ trước khi đo thị lực 20 – 30 phút để mắt được thích nghi với điều kiện ánh sáng và giảm mỏi mắt."
+    },
+    {
+      q: "Tuyến lệ phụ có nhiệm vụ gì?",
+      opts: ["Tiết nước mắt khi xúc động mạnh", "Thường xuyên tiết nước mắt dinh dưỡng phần trước mắt", "Dẫn nước mắt xuống mũi", "Bảo vệ nhãn cầu khỏi chấn thương"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 1: 'Tuyến lệ phụ nằm rải rác ở kết mạc mi, nhiệm vụ thường xuyên tiết ra nước mắt dinh dưỡng phần trước mắt làm giác mạc trơn truốt.' Tuyến lệ chính mới chỉ tiết khi xúc động."
+    },
+    {
+      q: "Nhãn cầu từ ngoài vào trong có mấy lớp?",
+      opts: ["2 lớp", "3 lớp", "4 lớp", "5 lớp"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 1: Nhãn cầu là cơ quan quan trọng nhất của cơ quan thị giác. Từ ngoài vào trong có 3 lớp: Củng mạc – Giác mạc, Màng bồ đào (mống mắt, thể mi, hắc mạc) và Võng mạc."
+    }
+  ]
+},
+
+// ────────── ĐỀ 2: Viêm kết mạc ──────────
+{
+  title: "Đề 2 – Viêm kết mạc",
+  questions: [
+    {
+      q: "Triệu chứng cơ năng điển hình của viêm kết mạc cấp là:",
+      opts: ["Đau nhức dữ dội, giảm thị lực nhiều", "Cộm rát như có bụi trong mắt, chảy nước mắt", "Nhức đầu, buồn nôn, nhìn quầng sáng", "Sụp mi, lồi mắt, liệt vận nhãn"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 2: Triệu chứng viêm kết mạc bao gồm 'Cộm, rát như có bụi trong mắt, chảy nước mắt.' Đây là triệu chứng cơ năng đặc trưng, không có giảm thị lực rõ rệt."
+    },
+    {
+      q: "Dấu hiệu lâm sàng hướng đến viêm kết mạc (không phải glôcôm hay viêm màng bồ đào) là:",
+      opts: ["Cương tụ rìa", "Giảm thị lực", "Tiết tố dính lông mi (ghèn)", "Đau nhức mắt dữ dội"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 2: Viêm kết mạc có tiết tố (ghèn) dính lông mi là dấu hiệu đặc trưng. Cương tụ rìa gợi ý viêm màng bồ đào. Thị lực bình thường hoặc giảm ít trong viêm kết mạc."
+    },
+    {
+      q: "Nguyên nhân chính gây viêm kết mạc mãn tính là:",
+      opts: ["Lậu cầu (Neisseria gonorrhoeae)", "Tụ cầu (Staphylococcus)", "Adenovirus", "Chlamydia trachomatis"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 2 và đề cương Câu 27: Nguyên nhân viêm kết mạc mãn tính chủ yếu gây ra bởi tụ cầu (Staphylococcus). Lậu cầu gây viêm kết mạc cấp rất nặng, Adenovirus gây thành dịch mùa hè."
+    },
+    {
+      q: "Phương pháp Credé nhỏ mắt trẻ sơ sinh nhằm phòng:",
+      opts: ["Viêm kết mạc do Adenovirus", "Viêm kết mạc dị ứng", "Viêm kết mạc mùa xuân", "Viêm kết mạc do lậu cầu (sơ sinh)"],
+      ans: 3,
+      exp: "Theo đề cương Câu 28: Phương pháp Credé (nhỏ AgNO3 1% hoặc kháng sinh vào mắt trẻ sơ sinh ngay sau sinh) nhằm phòng viêm kết mạc sơ sinh do lậu cầu lây từ mẹ trong khi đẻ."
+    },
+    {
+      q: "Dấu hiệu đặc hiệu nghĩ đến viêm kết mạc virus là:",
+      opts: ["Đồng tử co", "Đồng tử giãn", "Đau nhiều", "Hạch trước tai"],
+      ans: 3,
+      exp: "Theo đề cương Câu 23: Dấu hiệu đặc hiệu viêm kết mạc virus là hạch trước tai (hạch lympho trước tai sưng đau). Đây là dấu hiệu phân biệt với viêm kết mạc vi khuẩn."
+    },
+    {
+      q: "Điều trị viêm kết mạc dị ứng, thuốc được ưu tiên dùng là:",
+      opts: ["Kháng sinh + corticoid tại chỗ", "Kháng sinh + kháng histamin tại chỗ", "Kháng histamin tại chỗ và toàn thân", "Kháng sinh tại chỗ đơn thuần"],
+      ans: 2,
+      exp: "Theo đề cương Câu 44: Điều trị viêm kết mạc dị ứng dùng kháng Histamin tại chỗ và toàn thân. Không cần kháng sinh vì không có vi khuẩn. Viêm kết mạc mùa xuân dùng Cortison 1%, Clroxits 0,4%."
+    },
+    {
+      q: "Viêm kết mạc lậu cầu thường gặp ở:",
+      opts: ["Trẻ em 5–10 tuổi", "Trẻ sơ sinh", "Vị thành niên", "Người già"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 2 và đề cương Câu 7: Viêm kết mạc do lậu cầu thường gặp ở trẻ sơ sinh (lây từ đường sinh dục mẹ khi sinh). Có thể gây biến chứng loét thủng giác mạc nếu không điều trị kịp."
+    },
+    {
+      q: "Điều trị viêm kết mạc do virus cần:",
+      opts: ["Chỉ kháng sinh tại chỗ", "Kháng virus tại chỗ và kháng sinh (ngừa bội nhiễm)", "Corticoid tại chỗ đơn thuần", "Không cần điều trị gì"],
+      ans: 1,
+      exp: "Theo đề cương Câu 43: Điều trị viêm kết mạc do virus dùng kháng sinh kết hợp kháng virus tại chỗ (và có thể toàn thân). Kháng sinh để phòng bội nhiễm vi khuẩn, kháng virus để diệt tác nhân gây bệnh."
+    },
+    {
+      q: "Viêm kết mạc mùa xuân thường gặp ở:",
+      opts: ["Trẻ sơ sinh", "Trẻ em nhỏ dưới 5 tuổi", "Thanh thiếu niên", "Người cao tuổi"],
+      ans: 2,
+      exp: "Theo đề cương Câu 10: Viêm kết mạc mùa xuân thường gặp ở thanh thiếu niên. Bệnh có tính chất dị ứng, nguyên nhân chưa rõ, có liên quan rối loạn nội tiết. Triệu chứng: ngứa nhiều, không mở được mắt."
+    },
+    {
+      q: "Bệnh lý nào dưới đây thường KHÔNG gây giảm thị lực?",
+      opts: ["Viêm giác mạc cấp", "Viêm màng bồ đào cấp", "Viêm kết mạc cấp", "Glôcôm góc mở"],
+      ans: 2,
+      exp: "Theo đề cương Câu 25: Viêm kết mạc cấp thường không gây giảm thị lực rõ rệt (thị lực ít thay đổi). Đây là điểm phân biệt quan trọng với viêm giác mạc, viêm màng bồ đào và glôcôm."
+    }
+  ]
+},
+
+// ────────── ĐỀ 3: Chấn thương mắt & Bỏng mắt ──────────
+{
+  title: "Đề 3 – Chấn thương & Bỏng mắt",
+  questions: [
+    {
+      q: "Việc làm ĐẦU TIÊN của điều dưỡng khi người bệnh bị bỏng mắt là:",
+      opts: ["Giảm đau cho bệnh nhân", "Rửa mắt ngay lập tức", "Chuyển tuyến trên", "Băng mắt và theo dõi"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 4 và đề cương Câu 15: Việc làm đầu tiên khi bị bỏng mắt là RỬA MẮT ngay (bằng nước sạch hay huyết thanh mặn đẳng trương) để loại bỏ chất gây bỏng. Mỗi giây chậm trễ làm tổn thương nặng hơn."
+    },
+    {
+      q: "Nguyên tắc điều trị bỏng mắt quan trọng nhất là:",
+      opts: ["Rửa bằng Bicarbonate 1–2%", "Loại bỏ nguyên nhân (tác nhân gây bỏng)", "Rửa bằng acid acetic 1–2%", "Tăng cường Vitamin C uống"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 4 và đề cương Câu 14: Nguyên tắc điều trị bỏng mắt là 'Loại bỏ nguyên nhân' (tức là loại bỏ chất gây bỏng khỏi mắt ngay lập tức). Đây là nguyên tắc ưu tiên số 1 trước mọi biện pháp khác."
+    },
+    {
+      q: "Triệu chứng của bỏng mắt thể NẶNG là:",
+      opts: ["Cương tụ kết mạc đơn thuần", "Biểu mô bị hoại tử, giác mạc đục trắng", "Mi mắt phù nhẹ", "Chảy nước mắt nhiều"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 4 và đề cương Câu 13: Bỏng mắt thể nặng có biểu hiện: hoại tử sâu, giác mạc đục trắng (do hoại tử biểu mô và nhu mô). Thể nhẹ chỉ có cương tụ kết mạc."
+    },
+    {
+      q: "Khi vôi cục bắn vào mắt, động tác KHÔNG cần làm ngay là:",
+      opts: ["Lấy hết vôi cục ra khỏi mắt", "Nhỏ thuốc tê", "Rửa với huyết thanh ngọt đẳng trương", "Trung hòa bằng acid nhẹ"],
+      ans: 2,
+      exp: "Theo đề cương Câu 54: Khi vôi bắn vào mắt, rửa bằng huyết thanh NGỌT đẳng trương là KHÔNG cần (nước đường có thể phản ứng với vôi sinh nhiệt). Cần lấy hết vôi, nhỏ thuốc tê, rửa bằng huyết thanh MẶN, thử pH."
+    },
+    {
+      q: "Điều trị chấn thương đụng dập xuất huyết tiền phòng, NGOẠI TRỪ:",
+      opts: ["Nằm yên nghỉ ngơi, băng 2 mắt", "Uống nhiều nước, Vitamin C", "Lấy máu tiền phòng khi tăng nhãn áp", "Cắt dịch kính ngay trong mọi trường hợp"],
+      ans: 3,
+      exp: "Theo đề cương Câu 56: Điều trị xuất huyết tiền phòng gồm: nằm nghỉ, băng 2 mắt, Vitamin C, lấy máu khi có tăng nhãn áp hoặc nguy cơ thấm máu giác mạc. Cắt dịch kính KHÔNG phải biện pháp thường quy ngay."
+    },
+    {
+      q: "Dị vật nội nhãn nào có thể KHÔNG cần lấy ra ngay?",
+      opts: ["Sắt", "Đồng", "Chì", "Thuỷ tinh vô trùng"],
+      ans: 3,
+      exp: "Theo đề cương Câu 49: Dị vật thủy tinh (trơ về mặt hóa học, không gây nhiễm kim loại) có thể không cần lấy ngay. Sắt gây nhiễm sắt (siderosis), đồng gây nhiễm đồng (chalcosis) rất nguy hiểm, cần lấy sớm."
+    },
+    {
+      q: "Mống mắt rung rinh (iridodonesis) là triệu chứng của:",
+      opts: ["Viêm mống mắt", "Bong võng mạc", "Lệch thể thủy tinh", "Tăng nhãn áp"],
+      ans: 2,
+      exp: "Theo đề cương Câu 57: Mống mắt rung rinh là triệu chứng đặc trưng của LỆCH THỂ THỦY TINH. Khi thể thủy tinh lệch hoặc không còn nâng đỡ mống mắt, mống mắt sẽ rung rinh khi cử động mắt."
+    },
+    {
+      q: "Xét nghiệm nào khẳng định có dị vật kim loại nội nhãn?",
+      opts: ["Ion đồ máu", "Chụp mạch huỳnh quang đáy mắt", "Chụp X-quang hốc mắt", "Đo nhãn áp"],
+      ans: 2,
+      exp: "Theo đề cương Câu 58: Chụp X-quang hốc mắt cho phép khẳng định có dị vật kim loại nội nhãn (kim loại cản quang). CT scan càng chính xác hơn. Ion đồ và đo nhãn áp không phát hiện được."
+    },
+    {
+      q: "Glôcôm sau chấn thương đụng dập có xuất huyết tiền phòng xảy ra khi:",
+      opts: ["Tiền phòng nông", "Thấm máu giác mạc", "Cục máu đông làm nghẽn đồng tử và vùng bè", "Viêm nhiễm thứ phát"],
+      ans: 2,
+      exp: "Theo đề cương Câu 51: Glôcôm xảy ra sau xuất huyết tiền phòng khi 'Cục máu đông làm nghẽn đồng tử và vùng bè bị nghẽn' – làm tắc lưu thông thủy dịch, gây tăng nhãn áp."
+    },
+    {
+      q: "Đụng dập nhãn cầu thể nhẹ nên xử trí:",
+      opts: ["Rửa bằng nước sạch", "Rửa bằng nước muối sinh lý và theo dõi", "Dùng thuốc an thần", "Chuyển tuyến trên ngay"],
+      ans: 1,
+      exp: "Theo đề cương Câu 12: Đụng dập nhãn cầu thể nhẹ nên xử trí bằng cách rửa bằng nước muối sinh lý (NaCl 0,9%) và theo dõi. Trường hợp nặng mới cần chuyển tuyến hoặc can thiệp."
+    }
+  ]
+},
+
+// ────────── ĐỀ 4: Đục thủy tinh thể & Glôcôm ──────────
+{
+  title: "Đề 4 – Đục thủy tinh thể & Glôcôm",
+  questions: [
+    {
+      q: "Đục thủy tinh thể tuổi già là do giảm lượng chất nào trong thành phần thủy tinh thể?",
+      opts: ["Vitamin A", "Vitamin C và acid amin Glutathion", "Vitamin PP", "Vitamin A và D"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 5 và đề cương Câu 16: Đục thủy tinh thể tuổi già do giảm Vitamin C và acid amin Glutathion trong thành phần thủy tinh thể do quá trình lão suy, làm mất tính trong suốt."
+    },
+    {
+      q: "Nguyên nhân gây đục thủy tinh thể bệnh lý (không phải tuổi già) là:",
+      opts: ["Đái tháo đường", "Cao huyết áp", "Viêm giác mạc", "Bong võng mạc"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 5 và đề cương Câu 17: Nguyên nhân đục thủy tinh thể bệnh lý là đái tháo đường (do rối loạn chuyển hóa glucose làm tích tụ sorbitol trong thủy tinh thể). Ngoài ra còn do chấn thương mắt."
+    },
+    {
+      q: "Bệnh Glôcôm là do rối loạn thần kinh nào?",
+      opts: ["Trung ương", "Giao cảm", "Vận mạch", "Phó giao cảm"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 6 và đề cương Câu 18: Bệnh Glôcôm là do rối loạn thần kinh vận mạch, gây mất cân bằng giữa sản xuất và lưu thoát thủy dịch, dẫn đến tăng nhãn áp."
+    },
+    {
+      q: "Trong bệnh Glôcôm, nhãn áp tăng cao đến mức nào?",
+      opts: ["20–30 mmHg", "30–40 mmHg", "30–35 mmHg", "40–50 mmHg"],
+      ans: 3,
+      exp: "Theo Giáo trình Bài 6 và đề cương Câu 19: Trong bệnh Glôcôm, nhãn áp tăng cao đến 40–50 mmHg (bình thường 10–20 mmHg). Đây là mức nguy hiểm gây tổn thương thần kinh thị giác nhanh chóng."
+    },
+    {
+      q: "Triệu chứng thực thể của bệnh Glôcôm cấp là:",
+      opts: ["Đau dữ dội (cơ năng, không phải thực thể)", "Mi mắt co quắp phù nề", "Giác mạc phù đục, nhãn áp cao, đồng tử giãn méo", "Không ngủ được"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 6 và đề cương Câu 20: Triệu chứng thực thể Glôcôm cấp: giác mạc phù đục (mờ), nhãn áp tăng cao 40–50 mmHg, đồng tử giãn méo, tiền phòng nông. Đau đầu, buồn nôn là cơ năng/toàn thân."
+    },
+    {
+      q: "Bệnh nhân bị đục thủy tinh thể nhìn thấy hiện tượng gì?",
+      opts: ["Nhìn thấy đốm đen bay trước mắt (ruồi bay)", "Thị lực giảm dần, như nhìn qua màn sương", "Nhìn thấy quầng cầu vồng quanh đèn", "Mất thị lực đột ngột hoàn toàn"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 5: Đục thủy tinh thể gây giảm thị lực từ từ, bệnh nhân nhìn như qua màn sương do thủy tinh thể mất tính trong suốt. Nhìn quầng sáng là triệu chứng của Glôcôm."
+    },
+    {
+      q: "Điều trị đục thủy tinh thể hiện nay chủ yếu là:",
+      opts: ["Dùng thuốc nhỏ mắt lâu dài", "Laser điều trị", "Phẫu thuật lấy thủy tinh thể và đặt thể thủy tinh nhân tạo", "Tập mắt và bổ sung Vitamin"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 5: Điều trị đục thủy tinh thể chủ yếu và duy nhất có hiệu quả là phẫu thuật lấy thủy tinh thể đục và đặt thể thủy tinh nhân tạo (IOL). Thuốc chỉ làm chậm tiến triển."
+    },
+    {
+      q: "Dấu hiệu NHÌN THẤY QUẦNG CẦU VỒNG quanh đèn thường gặp trong:",
+      opts: ["Đục thủy tinh thể", "Viêm kết mạc", "Glôcôm cấp góc đóng", "Bong võng mạc"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 6: Nhìn thấy quầng cầu vồng (rainbow halo) quanh nguồn sáng là triệu chứng kinh điển của Glôcôm cấp góc đóng, do giác mạc phù phân tán ánh sáng."
+    },
+    {
+      q: "Khi có lệch thể thủy tinh kèm theo máu tiền phòng, cần nghĩ đến nguyên nhân:",
+      opts: ["Cận thị nặng", "Glôcôm mãn", "Chấn thương đụng dập nhãn cầu", "Đục thủy tinh thể bẩm sinh"],
+      ans: 2,
+      exp: "Theo đề cương Câu 50: Lệch thể thủy tinh kèm xuất huyết tiền phòng gợi ý mạnh đến chấn thương đụng dập nhãn cầu – lực chấn thương đủ mạnh gây đứt dây chằng Zinn và vỡ mạch máu tiền phòng."
+    },
+    {
+      q: "Trong viêm kết mạc bọng (phlyctenular), bệnh thường liên quan phản ứng cơ thể với:",
+      opts: ["Virus Herpes", "Vi khuẩn lao", "Nấm", "Dị ứng phấn hoa"],
+      ans: 1,
+      exp: "Theo đề cương Câu 46: 'Viêm kết mạc bọng thường do phản ứng của cơ thể đối với bệnh lao' – đây là phản ứng quá mẫn với kháng nguyên của vi khuẩn lao (protein tuberculin), gây bọng nhỏ ở rìa giác mạc."
+    }
+  ]
+},
+
+// ────────── ĐỀ 5: Răng – Hàm Mặt (Giải phẫu & Bệnh lý) ──────────
+{
+  title: "Đề 5 – Giải phẫu & Bệnh lý Răng",
+  questions: [
+    {
+      q: "Răng sữa có tổng số bao nhiêu chiếc?",
+      opts: ["16–18 chiếc", "20 chiếc", "22–26 chiếc", "28–32 chiếc"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 8 và đề cương Câu 21: Răng sữa có 20 chiếc (10 hàm trên + 10 hàm dưới). Bắt đầu mọc lúc trẻ 6–8 tháng và hoàn chỉnh khoảng 2,5–3 tuổi."
+    },
+    {
+      q: "Răng vĩnh viễn có tổng số bao nhiêu chiếc?",
+      opts: ["20 chiếc", "24 chiếc", "28–32 chiếc", "32 chiếc cố định"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 8 và đề cương Câu 22: Răng vĩnh viễn có 28–32 chiếc (28 không kể răng khôn, tối đa 32 nếu có đủ 4 răng khôn)."
+    },
+    {
+      q: "Ký hiệu răng nanh nửa hàm trên bên phải của răng vĩnh viễn là:",
+      opts: ["R12", "R13", "R14", "R23"],
+      ans: 1,
+      exp: "Theo hệ thống ký hiệu răng và đề cương Câu 34: R13 là răng nanh nửa hàm trên bên phải của răng vĩnh viễn. (Số 1 = hàm trên phải, số 3 = răng nanh)."
+    },
+    {
+      q: "Răng sữa bắt đầu mọc vào lúc trẻ được khoảng:",
+      opts: ["3–5 tháng tuổi", "5–7 tháng tuổi", "6–8 tháng tuổi", "4–6 tháng tuổi"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 8 và đề cương Câu 26: Răng sữa bắt đầu mọc vào lúc trẻ được 6–8 tháng tuổi. Thứ tự thường gặp: răng cửa giữa hàm dưới mọc đầu tiên."
+    },
+    {
+      q: "Cấu tạo của răng gồm mấy phần?",
+      opts: ["2 phần", "3 phần", "4 phần", "5 phần"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 8 và đề cương Câu 24: Cấu tạo của răng gồm 3 phần: Thân răng (phần nhìn thấy trong miệng), Cổ răng (nối thân và chân), Chân răng (cắm trong xương hàm)."
+    },
+    {
+      q: "Ký hiệu S2 trong bệnh sâu răng là chẩn đoán của:",
+      opts: ["Sâu men", "Sâu ngà (chưa phân loại)", "Sâu ngà nông", "Sâu ngà sâu"],
+      ans: 2,
+      exp: "Theo đề cương Câu 28: S1 = Sâu men, S2 = Sâu ngà nông, S3 = Sâu ngà sâu (gần tủy). Phân loại này giúp định hướng điều trị: S1-S2 trám đơn thuần, S3 cần trám lót bảo vệ tủy."
+    },
+    {
+      q: "Số lần phù hợp để vệ sinh răng miệng trong ngày là:",
+      opts: ["3 lần cố định", "Tối thiểu 3 lần", "2 lần cố định", "Tối thiểu 2 lần"],
+      ans: 3,
+      exp: "Theo Giáo trình Bài 9 và đề cương Câu 30: Vệ sinh răng miệng tối thiểu 2 lần/ngày (sau ăn sáng và trước khi đi ngủ). Chải trước khi ngủ là quan trọng nhất vì khi ngủ nước bọt tiết ít."
+    },
+    {
+      q: "Thời gian chải răng đúng kỹ thuật bằng bàn chải mềm là:",
+      opts: ["1–2 phút", "2–3 phút", "3–5 phút", "5 phút"],
+      ans: 1,
+      exp: "Theo đề cương Câu 31: Chải răng đúng kỹ thuật dùng bàn chải mềm, thời gian từ 2–3 phút để đảm bảo làm sạch toàn bộ bề mặt răng theo phương pháp Bass hoặc chải vòng tròn."
+    },
+    {
+      q: "Số lần khám răng định kỳ phù hợp là:",
+      opts: ["Mỗi 6 tháng/lần", "Mỗi 3 tháng/lần", "Mỗi 4 tháng/lần", "Mỗi năm/lần"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 9 và đề cương Câu 47: Khám răng định kỳ mỗi 6 tháng/lần để phát hiện sớm sâu răng, viêm nướu và các bệnh lý răng miệng để điều trị kịp thời."
+    },
+    {
+      q: "Để phòng sâu răng cho trẻ, chế độ ăn thích hợp là:",
+      opts: ["Tráng miệng bằng táo (xơ mài mòn mảng bám)", "Cháo mềm nhiều bữa", "Uống nhiều sữa", "Tăng thực phẩm nhiều đạm"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 9 và đề cương Câu 29: Tráng miệng bằng táo (và các loại rau quả có xơ) giúp làm sạch cơ học mảng bám răng. Ngoài ra cần hạn chế đồ ngọt, tăng chất xơ (đề cương Câu 72 xác nhận)."
+    }
+  ]
+},
+
+// ────────── ĐỀ 6: Tai Mũi Họng ──────────
+{
+  title: "Đề 6 – Tai Mũi Họng",
+  questions: [
+    {
+      q: "Chức năng thăng bằng (tiền đình) là nhiệm vụ của bộ phận nào trong tai?",
+      opts: ["Tai trong", "Tai ngoài", "Tai giữa", "Màng nhĩ"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 13 và đề cương Câu 32: Chức năng thăng bằng (tiền đình) là nhiệm vụ của TAI TRONG (có ốc tai phụ trách thính giác và tiền đình phụ trách thăng bằng)."
+    },
+    {
+      q: "Triệu chứng cơ năng của viêm mũi cấp là:",
+      opts: ["Ngứa mũi, hắt hơi, chảy mũi trong", "Mệt mỏi toàn thân đơn thuần", "Sốt nhẹ đơn thuần", "Niêm mạc mũi phù nề (triệu chứng thực thể)"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 33: Triệu chứng cơ năng viêm mũi cấp là ngứa mũi, hắt hơi nhiều, chảy nước mũi trong (giai đoạn đầu) sau đó đặc và vàng. Niêm mạc phù nề là triệu chứng thực thể."
+    },
+    {
+      q: "Nguyên nhân chính và trực tiếp gây viêm VA là do:",
+      opts: ["Cấu tạo đặc biệt của VA", "Quá phát của tổ chức bạch huyết", "Thời tiết thay đổi", "Nhiễm khuẩn"],
+      ans: 3,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 35: Nguyên nhân chính và trực tiếp gây viêm VA là nhiễm khuẩn (vi khuẩn, virus). Thời tiết và cấu tạo chỉ là yếu tố thuận lợi."
+    },
+    {
+      q: "VA (Vegetations Adénoïdes) nằm ở đâu?",
+      opts: ["Vòm họng ngay sau lỗ mũi sau", "Eo hầu họng", "Nóc vòm họng", "Hạ họng"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 40: VA (còn gọi là tuyến hạnh nhân hầu) nằm ở NÓC vòm họng, ngay sau lỗ mũi sau. Trẻ em bị viêm VA phì đại làm tắc lỗ mũi sau, gây thở miệng."
+    },
+    {
+      q: "VA tự teo dần khi đứa trẻ khoảng bao nhiêu tuổi?",
+      opts: ["5–6 tuổi", "4–5 tuổi", "5–7 tuổi", "7 tuổi"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 41: VA sẽ teo dần khi trẻ khoảng 5–7 tuổi. Đây là lý do nạo VA chỉ nên thực hiện khi có chỉ định chặt chẽ, không khuyến khích rộng rãi."
+    },
+    {
+      q: "Triệu chứng toàn thân của viêm VA CẤP là:",
+      opts: ["Sốt cao 39–40°C, mệt mỏi", "Sốt nhẹ", "Chảy mũi xanh (triệu chứng cơ năng)", "VA lấp ló sau lỗ mũi (triệu chứng thực thể)"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 36: Triệu chứng toàn thân viêm VA cấp là sốt cao 39–40°C, mệt mỏi, kém ăn. Đây là đặc điểm phân biệt với viêm VA mãn (sốt nhẹ hoặc không sốt)."
+    },
+    {
+      q: "Triệu chứng cơ năng của viêm tai giữa là:",
+      opts: ["Sốt cao toàn thân", "Đau đầu", "Ù tai, nghe kém (giai đoạn đầu)", "Chảy mủ tai"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 16 và đề cương Câu 46: Triệu chứng cơ năng viêm tai giữa gồm: đau tai, ù tai, nghe kém. Chảy mủ là khi màng nhĩ đã thủng (giai đoạn sau). Sốt và đau đầu là triệu chứng toàn thân."
+    },
+    {
+      q: "Dung dịch phù hợp để sát khuẩn trong bệnh viêm tai giữa là:",
+      opts: ["NaCl 0,9% (rửa, không sát khuẩn mạnh)", "Cồn Boric", "Oxy già (H2O2)", "Betadine"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 16 và đề cương Câu 50: Dung dịch phù hợp sát khuẩn trong viêm tai giữa là cồn Boric (boric alcohol). Oxy già dùng rửa ban đầu, sau đó dùng cồn Boric để làm thuốc tai hàng ngày."
+    },
+    {
+      q: "Triệu chứng cơ năng của viêm họng cấp tính điển hình là:",
+      opts: ["Sốt cao 39–40°C", "Sốt nhẹ", "Đau họng nhói lên tai khi nuốt", "Họng đỏ (triệu chứng thực thể)"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 15 và đề cương Câu 49: Triệu chứng cơ năng đặc trưng của viêm họng cấp là đau họng, đặc biệt 'đau nhói lên tai khi nuốt'. Đây là do kích thích dây thần kinh IX (thiệt hầu)."
+    },
+    {
+      q: "Triệu chứng cơ năng của viêm VA MÃN tính là:",
+      opts: ["Sốt cao 39–40°C", "Sốt nhẹ", "Chảy mũi xanh thường xuyên, thở miệng mãn tính", "VA lấp ló sau lỗ mũi (thực thể)"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 48: Triệu chứng cơ năng viêm VA mãn gồm: chảy mũi xanh kéo dài, ngạt mũi mãn tính, thở miệng, ngủ ngáy, nghe kém. Không sốt hoặc sốt nhẹ khi đợt cấp."
+    }
+  ]
+},
+
+// ────────── ĐỀ 7: Nhận định lâm sàng mắt ──────────
+{
+  title: "Đề 7 – Nhận định lâm sàng Mắt",
+  questions: [
+    {
+      q: "Bệnh nhân: đỏ mắt khu trú, đau nhức nhẹ, KHÔNG giảm thị lực. Bạn nghĩ đến bệnh cảnh nào?",
+      opts: ["Viêm giác mạc", "Viêm kết mạc cấp", "Viêm thượng củng mạc", "Glôcôm cấp góc đóng"],
+      ans: 2,
+      exp: "Theo đề cương Câu 21: Đỏ mắt khu trú + đau nhức nhẹ + không giảm thị lực → Viêm thượng củng mạc. Viêm kết mạc đỏ lan tỏa toàn bộ. Glôcôm và viêm giác mạc thường giảm thị lực nhiều hơn."
+    },
+    {
+      q: "Bệnh cảnh: đỏ mắt, không đau nhức, không giảm thị lực, ngứa NHIỀU. Chẩn đoán phù hợp nhất?",
+      opts: ["Viêm kết mạc virus", "Viêm kết mạc vi khuẩn", "Viêm kết mạc mùa xuân (dị ứng)", "Xuất huyết dưới kết mạc"],
+      ans: 2,
+      exp: "Theo đề cương Câu 25: Đỏ mắt + không đau + không giảm thị lực + ngứa nhiều → Viêm kết mạc mùa xuân (dị ứng). Ngứa nhiều là đặc trưng của dị ứng. Virus gây đau, xuất huyết không gây ngứa."
+    },
+    {
+      q: "Bệnh nhân trung niên có viêm kết mạc kết hợp viêm giác mạc hình CÀNH CÂY. Chẩn đoán phù hợp nhất?",
+      opts: ["Viêm kết giác mạc do Adenovirus", "Viêm kết giác mạc do Herpes simplex", "Viêm kết giác mạc do Zoster", "Viêm kết giác mạc tái phát do Herpes"],
+      ans: 3,
+      exp: "Theo đề cương Câu 41: Viêm kết mạc + viêm giác mạc hình cành cây ở người trung niên → gợi ý Herpes tái phát. Hình ảnh 'dendritic ulcer' (loét hình cành cây) là đặc trưng của Herpes simplex tái hoạt động."
+    },
+    {
+      q: "Để điều trị viêm kết mạc, nên chọn kháng sinh nào?",
+      opts: ["Kháng sinh đặc hiệu theo kháng sinh đồ", "Kháng sinh phổ rộng kinh điển (ciprofloxacin, tobramycin)", "Kháng sinh mới nhất tác dụng mạnh nhất", "Kháng sinh rẻ tiền nhất"],
+      ans: 1,
+      exp: "Theo đề cương Câu 42: Điều trị viêm kết mạc nên chọn kháng sinh kinh điển phổ rộng (tobramycin, ciprofloxacin tra mắt) trước khi có kết quả kháng sinh đồ. Kháng sinh đặc hiệu dùng khi đã có kết quả nuôi cấy."
+    },
+    {
+      q: "Phòng ngừa viêm kết mạc dị ứng, điều nào KHÔNG đúng?",
+      opts: ["Chọn lựa mỹ phẩm trang điểm mắt cẩn thận", "Lưu ý thức ăn dễ gây dị ứng", "Sử dụng thuốc tra mắt theo hướng dẫn thầy thuốc", "Có thể dùng lại đơn thuốc cũ nếu bị đỏ mắt"],
+      ans: 3,
+      exp: "Theo đề cương Câu 45: Điều KHÔNG nên làm là tự ý dùng lại đơn thuốc cũ khi bị đỏ mắt vì có thể dùng sai thuốc (VD: corticoid không đúng chỉ định gây biến chứng). Phải khám lại thầy thuốc."
+    },
+    {
+      q: "Màng giả được tạo ra trong các viêm kết mạc sau, NGOẠI TRỪ:",
+      opts: ["Viêm kết mạc do lậu cầu", "Viêm kết mạc do não mô cầu", "Hội chứng Stevens-Johnson", "Viêm kết mạc mùa xuân"],
+      ans: 3,
+      exp: "Theo đề cương Câu 30: Màng giả xuất hiện trong: lậu cầu, phế cầu, não mô cầu, hội chứng Stevens-Johnson và bạch hầu. Viêm kết mạc mùa xuân (dị ứng) KHÔNG tạo màng giả mà có gai nhú khổng lồ ở kết mạc mi."
+    },
+    {
+      q: "Trong viêm kết mạc mãn tính do tụ cầu, đặc điểm nào là ĐẶC TRƯNG?",
+      opts: ["Nuôi cấy là bước quan trọng nhất để chẩn đoán", "Làm phiến đồ là bước chẩn đoán quan trọng", "Viêm bờ mi (blepharitis) kết hợp là phổ biến", "Viêm giác mạc biểu mô ở nửa dưới là đặc trưng"],
+      ans: 2,
+      exp: "Theo đề cương Câu 31: Trong viêm kết mạc mãn tính do tụ cầu, viêm bờ mi (blepharitis) kết hợp là phổ biến – đây là đặc điểm quan trọng giúp định hướng chẩn đoán và cần điều trị cả bờ mi."
+    },
+    {
+      q: "Tiêu chuẩn chẩn đoán xác định bệnh viêm kết mạc là:",
+      opts: ["Xét nghiệm tiết tố (Đúng)", "Xét nghiệm tiết tố (Sai – lâm sàng là chính)", "Chụp X-quang hốc mắt", "Đo nhãn áp"],
+      ans: 1,
+      exp: "Theo đề cương Câu 47: Câu này là 'SAI' – Tiêu chuẩn chẩn đoán xác định viêm kết mạc chủ yếu dựa vào lâm sàng (đỏ mắt, tiết tố, không giảm thị lực). Xét nghiệm tiết tố chỉ hỗ trợ xác định tác nhân gây bệnh."
+    },
+    {
+      q: "Viêm kết mạc virus có đặc tính, NGOẠI TRỪ:",
+      opts: ["Chất xuất tiết chứa tế bào đơn nhân", "Hình thành sợi nhỏ trong tiết tố", "Xung huyết toàn bộ kết mạc", "Tiết tố dạng mủ đặc"],
+      ans: 3,
+      exp: "Theo đề cương Câu 32: Viêm kết mạc virus KHÔNG có tiết tố dạng mủ đặc (đó là đặc trưng của viêm do vi khuẩn). Virus gây tiết nhầy trong, có tế bào đơn nhân, sợi nhỏ và xung huyết lan tỏa."
+    },
+    {
+      q: "Trong sâu răng cần tối thiểu mấy yếu tố cùng TÁC ĐỘNG để tạo nên bệnh?",
+      opts: ["2 yếu tố lần lượt", "3 yếu tố đồng thời tương tác", "3 yếu tố lần lượt", "4 yếu tố kết hợp"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 9 và đề cương Câu 27: Sâu răng hình thành khi 3 yếu tố ĐỒNG THỜI tương tác: Vi khuẩn (Streptococcus mutans) + Thức ăn (đường) + Răng nhạy cảm. Thiếu 1 yếu tố sẽ không gây sâu răng."
+    }
+  ]
+},
+
+// ────────── ĐỀ 8: Viêm loét giác mạc & Chăm sóc mắt ──────────
+{
+  title: "Đề 8 – Loét giác mạc & Chăm sóc mắt",
+  questions: [
+    {
+      q: "Trong bệnh viêm loét giác mạc do NẤM, điều trị cần lưu ý:",
+      opts: ["Không dùng thuốc có corticoid", "Cần phối hợp corticoid để giảm viêm", "Dùng thuốc kháng ngứa", "Dùng Vitamin C liều cao"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 3 và đề cương Câu 11: Trong loét giác mạc do nấm, TUYỆT ĐỐI không dùng corticoid (làm nặng thêm bệnh nấm). Dùng thuốc kháng nấm (natamycin, fluconazole) và không dùng corticoid."
+    },
+    {
+      q: "Bổ sung chất nào dinh dưỡng cho mắt theo Giáo trình?",
+      opts: ["Vitamin A, B, C, PP uống", "Dầu cá, Vitamin B, C, PP uống", "Chỉ cần Vitamin A", "Canxi và Phốt pho"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 7 và đề cương Câu 66: Dinh dưỡng cho mắt: bằng dầu cá, Vitamin B, C, PP uống. Dầu cá cung cấp omega-3, Vitamin C bảo vệ thủy tinh thể, Vitamin B tốt cho thần kinh thị giác."
+    },
+    {
+      q: "Xử trí dị vật giác mạc cần làm gì, NGOẠI TRỪ:",
+      opts: ["Nhỏ thuốc tê tại chỗ trước khi lấy", "Lấy dị vật bằng kim vô trùng", "Lấy hết vòng sét rỉ", "Đo độ dày giác mạc (không cần thiết thường quy)"],
+      ans: 3,
+      exp: "Theo đề cương Câu 53: Xử trí dị vật giác mạc gồm: nhỏ thuốc tê, lấy dị vật bằng kim vô trùng, lấy vòng sét rỉ, nhỏ kháng sinh. Đo độ dày giác mạc không phải bước thường quy trong xử trí dị vật."
+    },
+    {
+      q: "Các bước điều trị vết thương xuyên KHÔNG phòi nội nhãn, NGOẠI TRỪ:",
+      opts: ["Rửa mắt bằng Ringer lactate", "Tạo tiền phòng bằng bóng hơi ngay lập tức", "Khâu vết rách khi > 2mm", "Kháng sinh toàn thân và tại chỗ"],
+      ans: 1,
+      exp: "Theo đề cương Câu 55: Trong vết thương xuyên không phòi nội nhãn, 'tạo tiền phòng bằng bóng hơi' không phải bước ban đầu. Ưu tiên: rửa nhẹ nhàng, khâu vết rách nếu > 2mm, kháng sinh, phòng uốn ván."
+    },
+    {
+      q: "Một cháu bé sơ sinh vừa sinh bị ho sặc, bác sĩ sản khoa chưa cần mời chuyên khoa nào?",
+      opts: ["Nhi khoa", "Nội thần kinh", "Răng hàm mặt", "Ngoại nhi hoặc Tai Mũi Họng"],
+      ans: 2,
+      exp: "Theo đề cương Câu 48: Sơ sinh ho sặc cần nghĩ đến: dị vật đường thở, dị tật bẩm sinh đường tiêu hóa/hô hấp, tổn thương thần kinh. Cần: Nhi khoa, Tai Mũi Họng, Ngoại nhi, Nội thần kinh. Răng Hàm Mặt CHƯA CẦN."
+    },
+    {
+      q: "Thiếu Vitamin C trầm trọng dẫn đến bệnh nào ở răng?",
+      opts: ["Sâu răng", "Viêm quanh răng (scorbut - xuất huyết nướu)", "Viêm tủy răng", "Mòn men răng"],
+      ans: 1,
+      exp: "Theo đề cương Câu 68 (Đúng): Thiếu Vitamin C trầm trọng dẫn đến bệnh viêm quanh răng (scorbut), gây xuất huyết nướu, lung lay và rụng răng. Vitamin C cần thiết tổng hợp collagen nâng đỡ tổ chức quanh răng."
+    },
+    {
+      q: "Viêm kết mạc mãn tính có thể dẫn đến biến chứng:",
+      opts: ["Loét giác mạc vùng rìa", "Lông quặm (entropion)", "Lật mí (ectropion)", "Khô mắt"],
+      ans: 0,
+      exp: "Theo đề cương Câu 33: Viêm kết mạc mãn tính có thể dẫn đến loét giác mạc vùng rìa (marginal keratitis) do độc tố vi khuẩn tụ cầu tác động lên giác mạc vùng rìa. Đây là biến chứng nguy hiểm."
+    },
+    {
+      q: "Sự hóa sừng của tế bào biểu mô kết mạc, phát biểu nào SAI?",
+      opts: ["Là bệnh lý khi xuất hiện bất thường", "Xuất hiện trong thiếu Vitamin A", "Thấy trong hở mi (lagophthalmos)", "Là bình thường (ĐÂY LÀ CÂU SAI)"],
+      ans: 3,
+      exp: "Theo đề cương Câu 34: Hóa sừng kết mạc là BỆNH LÝ (không bình thường). Gặp trong: thiếu Vitamin A (xerophthalmia), hở mi, viêm khô kết giác mạc (Sjögren). Đáp án 'Là bình thường' là câu SAI."
+    },
+    {
+      q: "Chống xuất tiết mũi hàng ngày cho trẻ viêm VA nên dùng:",
+      opts: ["Argyzon 1–3% (bạc keo sát khuẩn)", "Natriclorua 0,9% (rửa mũi)", "Tinh dầu Mentol", "Nạo VA ngay"],
+      ans: 1,
+      exp: "Theo đề cương Câu 60: Chống xuất tiết mũi hàng ngày cho trẻ viêm VA nên dùng Natriclorua 0,9% (nước muối sinh lý) để rửa mũi, làm loãng dịch và thông mũi an toàn, đặc biệt cho trẻ nhỏ."
+    },
+    {
+      q: "Giáo dục sức khỏe bệnh nhân viêm mũi, điều quan trọng là:",
+      opts: ["Chú ý tập thở đúng cách, nhất là về mùa lạnh", "Uống nhiều nước lạnh", "Không cần vận động thể lực", "Dùng corticoid xịt mũi mọi lúc"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 69: Giáo dục sức khỏe bệnh nhân viêm mũi: chú ý tập thở đúng cách nhất là về mùa lạnh (tập thở bằng mũi, giữ ấm). Giúp giảm kích thích niêm mạc mũi."
+    }
+  ]
+},
+
+// ────────── ĐỀ 9: Ký hiệu răng & Chăm sóc răng miệng ──────────
+{
+  title: "Đề 9 – Ký hiệu răng & Chăm sóc tổng hợp",
+  questions: [
+    {
+      q: "Ký hiệu R47 là răng gì?",
+      opts: ["Răng hàm lớn thứ nhất hàm dưới bên phải", "Răng hàm lớn thứ hai hàm dưới bên phải", "Răng hàm lớn thứ nhất hàm dưới bên trái", "Răng hàm lớn thứ hai hàm trên bên phải"],
+      ans: 1,
+      exp: "Theo hệ thống FDI và đề cương Câu 23: R47 = Hàm 4 (hàm dưới phải) + răng số 7 (răng hàm lớn thứ 2). Vậy R47 là răng hàm lớn thứ hai, nửa hàm dưới bên phải của răng vĩnh viễn."
+    },
+    {
+      q: "Ký hiệu răng nanh nửa hàm trên bên phải của răng SỮA là:",
+      opts: ["R52", "R53", "R44", "R45"],
+      ans: 1,
+      exp: "Theo hệ thống FDI và đề cương Câu 38: R53 = Hàm 5 (hàm trên phải – răng sữa) + răng số 3 (răng nanh). Vậy R53 là răng nanh nửa hàm trên bên phải của răng sữa."
+    },
+    {
+      q: "Ký hiệu S3 trong sâu răng là chẩn đoán:",
+      opts: ["Sâu men", "Sâu ngà nông", "Sâu ngà sâu (gần tủy)", "Viêm tủy răng"],
+      ans: 2,
+      exp: "Theo đề cương Câu 42: S1 = Sâu men, S2 = Sâu ngà nông, S3 = Sâu ngà sâu (gần tủy). Bệnh nhân S3 thường đau nhiều khi kích thích nóng lạnh, cần trám có lót bảo vệ tủy."
+    },
+    {
+      q: "Ký hiệu S1 trong sâu răng là chẩn đoán:",
+      opts: ["Sâu men", "Sâu ngà nông", "Sâu ngà sâu", "Viêm tủy"],
+      ans: 0,
+      exp: "Theo đề cương Câu 45: S1 = Sâu men. Ở giai đoạn này, lỗ sâu mới chỉ ở lớp men (lớp ngoài cùng), bệnh nhân thường không đau hoặc đau rất ít. Điều trị trám là đủ, chưa cần điều trị tủy."
+    },
+    {
+      q: "Việc làm của điều dưỡng khi chăm sóc người bệnh VIÊM TAI GIỮA là:",
+      opts: ["Hút sạch mủ và làm thuốc hàng ngày", "Rửa bằng Oxy già mỗi ngày", "Lau khô màng nhĩ bằng bông", "Sát khuẩn bằng cồn Boric mà không hút mủ"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 16 và đề cương Câu 43: Điều dưỡng chăm sóc viêm tai giữa cần HÚT SẠCH MỦ và làm thuốc hàng ngày (bằng cồn Boric). Hút mủ trước, sau đó mới dùng thuốc cho có tác dụng."
+    },
+    {
+      q: "Răng hàm lớn thứ nhất hàm dưới có bao nhiêu chân?",
+      opts: ["1 chân", "2 chân, trước và sau", "2 chân, gần và xa", "Tùy từng cái"],
+      ans: 2,
+      exp: "Theo Giáo trình Bài 8 và đề cương Câu 25: Răng hàm lớn thứ nhất hàm dưới có 2 chân: chân gần (mesial) và chân xa (distal). Các chân phân biệt theo chiều gần/xa chứ không phải trước/sau."
+    },
+    {
+      q: "Viêm tai xương chũm thường gặp ở:",
+      opts: ["Trẻ nhỏ (biến chứng viêm tai giữa)", "Gặp ở mọi lứa tuổi", "Trẻ vị thành niên", "Người lớn trên 50 tuổi"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 16 và đề cương Câu 44: Viêm tai xương chũm thường gặp ở trẻ nhỏ, là biến chứng của viêm tai giữa cấp không được điều trị kịp thời. Trẻ nhỏ có tế bào xương chũm chưa phát triển đầy đủ."
+    },
+    {
+      q: "Răng hàm nhỏ thứ nhất có ký hiệu số mấy trong hàm?",
+      opts: ["R3 (răng nanh)", "R4 (răng hàm nhỏ 1)", "R5 (răng hàm nhỏ 2)", "R6 (răng hàm lớn 1)"],
+      ans: 1,
+      exp: "Theo đề cương Câu 62: Răng hàm nhỏ thứ nhất là R4 (số 4 trong ký hiệu FDI, ví dụ: R14, R24, R34, R44). Đây là răng đầu tiên trong nhóm răng hàm nhỏ, nằm sau răng nanh (R3)."
+    },
+    {
+      q: "Trong thời kỳ thai nghén, người mẹ cần ăn đủ chất nhằm:",
+      opts: ["Chỉ để người mẹ khỏe mạnh", "Giúp thai nhi phát triển và mầm răng hình thành thuận lợi", "Dự phòng tiểu đường thai kỳ", "Tránh dị tật tim bẩm sinh"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 9 và đề cương Câu 70: Trong thai nghén, mẹ cần ăn đủ chất để thai nhi phát triển tốt và giúp mầm răng phát triển, mọc thuận lợi. Thiếu Canxi, Phốt pho, Vitamin D ảnh hưởng hình thành men răng."
+    },
+    {
+      q: "Triệu chứng cơ năng chính của viêm mũi MÃN TÍNH giai đoạn xung huyết đơn thuần là:",
+      opts: ["Xuất tiết mũi nhiều", "Tắc mũi từng bên luân phiên", "Sốt nhẹ", "Niêm mạc mũi phù nề (thực thể)"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 39: Triệu chứng cơ năng chính viêm mũi mãn tính giai đoạn xung huyết đơn thuần là TẮC MŨI luân phiên 2 bên (do xung huyết lần lượt mỗi bên theo chu kỳ). Chưa có xuất tiết nhiều."
+    }
+  ]
+},
+
+// ────────── ĐỀ 10: Tổng hợp toàn chương trình ──────────
+{
+  title: "Đề 10 – Tổng hợp toàn chương trình",
+  questions: [
+    {
+      q: "Mi mắt có chức năng gì?",
+      opts: ["Mi mắt là bộ phận bảo vệ nhãn cầu (Đúng)", "Mi mắt không có chức năng bảo vệ (Sai)", "Mi chỉ có chức năng thẩm mỹ", "Mi làm nhiệm vụ thu ánh sáng"],
+      ans: 0,
+      exp: "Theo Giáo trình Bài 1 và đề cương Câu 63: Mi mắt LÀ bộ phận bảo vệ nhãn cầu – đây là ĐÚNG. Mi bảo vệ mắt khỏi bụi, ánh sáng mạnh, chấn thương và giúp trải đều nước mắt lên giác mạc."
+    },
+    {
+      q: "Nạo VA hiện nay có được khuyến khích rộng rãi không?",
+      opts: ["Có, nên nạo sớm khi phát hiện viêm VA", "Không, chỉ nạo khi có chỉ định chặt chẽ", "Có thể nạo cho tất cả trẻ trên 3 tuổi", "Phải nạo khi VA viêm lần đầu"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 14 và đề cương Câu 71: Hiện nay việc nạo VA KHÔNG được khuyến khích rộng rãi. Chỉ nạo khi có chỉ định: VA phì đại gây biến chứng (viêm tai giữa, viêm xoang, khó thở, ngừng thở khi ngủ)."
+    },
+    {
+      q: "Dấu hiệu nào có thể do dị vật có khả năng oxy hóa (sắt – siderosis) gây ra?",
+      opts: ["Teo thị thần kinh", "Mống mắt khác màu (dị sắc mống mắt)", "Co đồng tử", "Viêm kết mạc"],
+      ans: 1,
+      exp: "Theo đề cương Câu 60: Dị vật kim loại có khả năng oxy hóa (sắt) gây siderosis: đổi màu sắc của mống mắt (dị sắc), đục thủy tinh thể, thoái hóa võng mạc. 'Mống mắt khác màu' là dấu hiệu đặc trưng."
+    },
+    {
+      q: "Trong số câu về dị vật nội nhãn, câu nào KHÔNG CHÍNH XÁC?",
+      opts: ["Dị vật không lấy ra thường gây nhiễm kim loại cho mắt", "Dị vật đồng không lấy ra sẽ gây nhiễm sắt cho mắt (SAI – đồng gây nhiễm đồng)", "Dị vật kim loại sắt có thể lấy ra bằng nam châm điện", "Dị vật nội nhãn có nguy cơ gây viêm mủ toàn nhãn"],
+      ans: 1,
+      exp: "Theo đề cương Câu 59: Câu SAI là 'Dị vật đồng không lấy ra sẽ gây nhiễm SẮT cho mắt' – đây sai hoàn toàn. Dị vật ĐỒNG gây nhiễm ĐỒNG (chalcosis), còn dị vật SẮT mới gây nhiễm sắt (siderosis)."
+    },
+    {
+      q: "Bệnh nhân sốt cao, chân tay đau mỏi – đây là triệu chứng lâm sàng của thể:",
+      opts: ["Viêm họng đỏ đơn thuần", "Viêm họng trắng (giả mạc)", "Các bệnh về máu", "Viêm Amidan"],
+      ans: 1,
+      exp: "Theo đề cương Câu 61: Sốt cao, chân tay đau mỏi, mệt mỏi nhiều là triệu chứng toàn thân nổi bật của VIÊM HỌNG TRẮNG (có giả mạc – nghi bạch hầu hoặc nhiễm EBV), cần phân biệt với bạch hầu bằng xét nghiệm."
+    },
+    {
+      q: "Chế độ ăn phòng sâu răng cho trẻ bằng cách tăng chất xơ – phát biểu này:",
+      opts: ["Đúng – xơ giúp mài mòn mảng bám", "Sai – không có bằng chứng", "Đúng và sai phụ thuộc lứa tuổi", "Chỉ đúng với rau xanh"],
+      ans: 0,
+      exp: "Theo đề cương Câu 72 (Đúng): Chế độ ăn tăng chất xơ để phòng sâu răng cho trẻ là ĐÚNG. Chất xơ (rau, củ, quả cứng) giúp làm sạch cơ học bề mặt răng, kích thích tiết nước bọt và trung hòa acid."
+    },
+    {
+      q: "Điều trị vết thương xuyên mắt có kèm phòi nội nhãn cần ưu tiên:",
+      opts: ["Đẩy nội nhãn phòi vào và khâu ngay", "Che phủ nhẹ nhàng, không áp lực và chuyển phẫu thuật gấp", "Rửa mạnh bằng Ringer lactate", "Nhỏ kháng sinh đặc nhiều lần rồi chờ"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 4: Vết thương xuyên có phòi nội nhãn cần che phủ nhẹ nhàng bằng gạc ẩm vô trùng (KHÔNG áp lực, KHÔNG đẩy vào), băng vô trùng và chuyển phẫu thuật chuyên khoa khẩn cấp."
+    },
+    {
+      q: "Triệu chứng cơ năng của viêm họng MÃN TÍNH là:",
+      opts: ["Sốt cao 39–40°C", "Ngứa họng, vướng họng, khàn tiếng nhẹ mãn tính", "Đau họng nhói tai khi nuốt", "Họng đỏ (triệu chứng thực thể)"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 15 và đề cương Câu 37: Triệu chứng cơ năng viêm họng mãn tính là ngứa họng, cảm giác vướng họng, đôi khi khàn tiếng nhẹ kéo dài. Không sốt hoặc sốt nhẹ khi đợt cấp, khác với viêm họng cấp."
+    },
+    {
+      q: "Người bệnh sốt cao (39–40°C), kèm theo triệu chứng gì giúp nghĩ đến viêm Amidan cấp?",
+      opts: ["Chảy mũi, hắt hơi", "Đau họng dữ, nuốt khó, Amidan sưng to đỏ có mủ", "Ù tai, nghe kém", "Ho khan kéo dài"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 15: Viêm Amidan cấp biểu hiện: sốt cao 39–40°C, đau họng dữ, nuốt khó, đau lan tai, Amidan sưng to đỏ, có thể có mủ trắng trên bề mặt. Cần kháng sinh toàn thân sớm."
+    },
+    {
+      q: "Chăm sóc người bệnh sau mổ đục thủy tinh thể, điều dưỡng cần lưu ý:",
+      opts: ["Để bệnh nhân tự do vận động ngay sau mổ", "Theo dõi đau mắt bất thường, nhãn áp, chống nhiễm khuẩn, hạn chế cúi đầu", "Băng cả 2 mắt và cách ly hoàn toàn", "Khuyến khích đọc sách ngay ngày hôm sau"],
+      ans: 1,
+      exp: "Theo Giáo trình Bài 5: Chăm sóc sau mổ đục thủy tinh thể: theo dõi đau, nhãn áp, phòng nhiễm khuẩn (nhỏ kháng sinh đúng giờ), hạn chế cúi đầu và mang vật nặng, tái khám theo lịch. Đây là chăm sóc chuẩn điều dưỡng."
+    }
+  ]
+}
+
+]; // end EXAMS
+
+// ══════════════════════════════════════════════════════
+//  STATE & LOGIC
+// ══════════════════════════════════════════════════════
+let currentExam = null;
+let answers = [];
+let submitted = false;
+let timerInterval = null;
+let timeLeft = 0;
+
+const EXAM_TIME = 15 * 60; // 15 minutes per exam
+
+function buildExamGrid() {
+  const grid = document.getElementById('examGrid');
+  EXAMS.forEach((ex, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'exam-btn';
+    btn.innerHTML = `<span class="num">${i + 1}</span><span class="lbl">Đề ${i + 1}</span>`;
+    btn.onclick = () => startExam(i);
+    grid.appendChild(btn);
+  });
+}
+
+function startExam(idx) {
+  currentExam = idx;
+  answers = new Array(EXAMS[idx].questions.length).fill(null);
+  submitted = false;
+  clearInterval(timerInterval);
+  timeLeft = EXAM_TIME;
+
+  // Mark active
+  document.querySelectorAll('.exam-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+
+  renderQuiz();
+  startTimer();
+
+  document.getElementById('quiz-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!submitted) submitQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  if (!el) return;
+  const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+  const s = (timeLeft % 60).toString().padStart(2, '0');
+  el.textContent = `⏱ ${m}:${s}`;
+  el.className = 'timer-chip' + (timeLeft < 120 ? ' warn' : '');
+}
+
+function renderQuiz() {
+  const area = document.getElementById('quiz-area');
+  const exam = EXAMS[currentExam];
+  area.style.display = 'block';
+
+  const answered = answers.filter(a => a !== null).length;
+
+  area.innerHTML = `
+    <div class="quiz-topbar">
+      <span class="quiz-title">📋 ${exam.title}</span>
+      <div class="quiz-progress-wrap">
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="progressBar" style="width:${answered/exam.questions.length*100}%"></div>
+        </div>
+        <span class="progress-text" id="progressText">${answered}/${exam.questions.length}</span>
+        <span class="timer-chip" id="timerDisplay">⏱ 15:00</span>
+      </div>
+    </div>
+    <div id="result-panel"></div>
+    <div id="questions-list"></div>
+    <div class="submit-bar">
+      <button class="btn-submit" id="submitBtn" onclick="submitQuiz()" ${answered < exam.questions.length ? 'disabled' : ''}>
+        Nộp bài (${answered}/${exam.questions.length} câu)
+      </button>
+    </div>
+  `;
+
+  const qList = document.getElementById('questions-list');
+  exam.questions.forEach((q, qi) => renderQuestion(qList, q, qi));
+  updateTimerDisplay();
+}
+
+function renderQuestion(container, q, qi) {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.id = `q-${qi}`;
+
+  const optButtons = q.opts.map((opt, oi) => `
+    <li>
+      <button class="opt-btn" id="opt-${qi}-${oi}" onclick="selectAnswer(${qi}, ${oi})">
+        <span class="opt-label">${String.fromCharCode(65 + oi)}</span>
+        <span>${opt}</span>
+      </button>
+    </li>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-num">${qi + 1}</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <ul class="options-list">${optButtons}</ul>
+    <div class="explanation" id="exp-${qi}">
+      <strong>📚 Giải thích (Giáo trình)</strong>
+      ${q.exp}
+    </div>
+  `;
+
+  container.appendChild(card);
+}
+
+function selectAnswer(qi, oi) {
+  if (submitted) return;
+  answers[qi] = oi;
+
+  // Update button styles
+  const opts = document.querySelectorAll(`[id^="opt-${qi}-"]`);
+  opts.forEach((btn, i) => {
+    btn.classList.toggle('selected', i === oi);
+    if (i === oi) {
+      btn.style.borderColor = 'var(--teal)';
+      btn.style.background = 'var(--teal-pale)';
+      btn.querySelector('.opt-label').style.background = 'var(--teal)';
+      btn.querySelector('.opt-label').style.borderColor = 'var(--teal)';
+      btn.querySelector('.opt-label').style.color = 'white';
+    } else {
+      btn.style.borderColor = '';
+      btn.style.background = '';
+      btn.querySelector('.opt-label').style.background = '';
+      btn.querySelector('.opt-label').style.borderColor = '';
+      btn.querySelector('.opt-label').style.color = '';
+    }
+  });
+
+  // Update progress
+  const answered = answers.filter(a => a !== null).length;
+  const total = EXAMS[currentExam].questions.length;
+  const pct = answered / total * 100;
+
+  const pb = document.getElementById('progressBar');
+  const pt = document.getElementById('progressText');
+  const sb = document.getElementById('submitBtn');
+  if (pb) pb.style.width = pct + '%';
+  if (pt) pt.textContent = `${answered}/${total}`;
+  if (sb) {
+    sb.textContent = `Nộp bài (${answered}/${total} câu)`;
+    sb.disabled = answered < total;
+  }
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  const exam = EXAMS[currentExam];
+  let correct = 0;
+
+  exam.questions.forEach((q, qi) => {
+    const opts = document.querySelectorAll(`[id^="opt-${qi}-"]`);
+    opts.forEach((btn, oi) => {
+      btn.disabled = true;
+      btn.style.borderColor = '';
+      btn.style.background = '';
+      const lbl = btn.querySelector('.opt-label');
+      lbl.style.background = '';
+      lbl.style.borderColor = '';
+      lbl.style.color = '';
+      btn.classList.remove('selected');
+
+      if (oi === q.ans) {
+        btn.classList.add('correct');
+      } else if (answers[qi] === oi && oi !== q.ans) {
+        btn.classList.add('wrong');
+      }
+    });
+
+    const expEl = document.getElementById(`exp-${qi}`);
+    if (expEl) expEl.classList.add('show');
+
+    if (answers[qi] === q.ans) correct++;
+  });
+
+  const pct = Math.round(correct / exam.questions.length * 100);
+  const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📖';
+  const grade = pct >= 80 ? 'Xuất sắc!' : pct >= 60 ? 'Đạt yêu cầu' : 'Cần ôn thêm';
+
+  const resultPanel = document.getElementById('result-panel');
+  resultPanel.style.display = 'block';
+  resultPanel.innerHTML = `
+    <div class="result-icon">${emoji}</div>
+    <div class="result-score">${pct}%</div>
+    <div class="result-label">${grade} &nbsp;·&nbsp; ${exam.title}</div>
+    <div class="result-stats">
+      <div class="stat c"><div class="val">${correct}</div><div class="lbl">Đúng</div></div>
+      <div class="stat w"><div class="val">${exam.questions.length - correct}</div><div class="lbl">Sai</div></div>
+      <div class="stat"><div class="val">${exam.questions.length}</div><div class="lbl">Tổng</div></div>
+    </div>
+    <div>
+      <button class="btn-retry" onclick="startExam(${currentExam})">🔄 Làm lại đề này</button>
+      <button class="btn-retry ghost" onclick="scrollToSelector()">📋 Chọn đề khác</button>
+    </div>
+  `;
+
+  resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  const sb = document.getElementById('submitBtn');
+  if (sb) sb.style.display = 'none';
+}
+
+function scrollToSelector() {
+  document.getElementById('exam-selector').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── INIT ──
+buildExamGrid();
+</script>
+</body>
+</html>
